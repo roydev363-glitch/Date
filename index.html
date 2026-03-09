@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hey... I have something to ask ❤️</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#ff758c,#ff7eb3);
+height:100vh;
+overflow:hidden;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+text-align:center;
+}
+
+/* screens */
+
+.screen{
+display:none;
+width:90%;
+max-width:500px;
+}
+
+.active{
+display:block;
+}
+
+/* chat */
+
+.chat{
+background:white;
+color:black;
+border-radius:20px;
+padding:20px;
+height:420px;
+overflow:hidden;
+display:flex;
+flex-direction:column;
+justify-content:flex-end;
+}
+
+.msg{
+padding:10px 14px;
+border-radius:18px;
+margin:5px 0;
+max-width:75%;
+}
+
+.them{
+background:#eee;
+align-self:flex-start;
+}
+
+.me{
+background:#ff4b7d;
+color:white;
+align-self:flex-end;
+}
+
+/* buttons */
+
+button{
+padding:12px 25px;
+font-size:16px;
+border:none;
+border-radius:25px;
+cursor:pointer;
+margin:10px;
+}
+
+.yes{
+background:white;
+color:#ff4b7d;
+font-weight:bold;
+}
+
+.no{
+background:#222;
+color:white;
+position:absolute;
+}
+
+/* floating hearts */
+
+.heart{
+position:absolute;
+bottom:-10px;
+animation:float 6s linear infinite;
+}
+
+@keyframes float{
+
+0%{transform:translateY(0);opacity:0}
+50%{opacity:1}
+100%{transform:translateY(-110vh);opacity:0}
+
+}
+
+/* game */
+
+#gameArea{
+height:300px;
+position:relative;
+}
+
+.catchHeart{
+position:absolute;
+font-size:30px;
+cursor:pointer;
+}
+
+/* confetti */
+
+.confetti{
+position:absolute;
+top:-10px;
+font-size:20px;
+animation:fall 3s linear forwards;
+}
+
+@keyframes fall{
+to{
+transform:translateY(110vh);
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- CHAT INTRO -->
+
+<div class="screen active" id="chatScreen">
+
+<div class="chat" id="chatBox"></div>
+
+</div>
+
+
+<!-- MINI GAME -->
+
+<div class="screen" id="gameScreen">
+
+<h2>Catch 5 hearts to unlock my question ❤️</h2>
+
+<div id="gameArea"></div>
+
+<p id="score">0 / 5</p>
+
+</div>
+
+
+<!-- QUESTION -->
+
+<div class="screen" id="questionScreen">
+
+<h1>Will you go on a date with me? 💕</h1>
+
+<button class="yes" onclick="yes()">YES ❤️</button>
+<button class="no" id="noBtn">NO 😢</button>
+
+</div>
+
+
+<!-- SUCCESS -->
+
+<div class="screen" id="successScreen">
+
+<h1>YAY!!! 🎉</h1>
+
+<p>Pick a date for us 💖</p>
+
+<input type="date">
+
+<br><br>
+
+<p>I can't wait 😍</p>
+
+</div>
+
+<audio autoplay loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_3b6d0a6a86.mp3">
+</audio>
+
+
+<script>
+
+/* CHAT ANIMATION */
+
+const messages=[
+{t:"them",text:"Hey..."},
+{t:"them",text:"I wanted to ask you something"},
+{t:"them",text:"But first you have to play a tiny game 😌"}
+]
+
+let chatIndex=0
+
+function showMessage(){
+
+if(chatIndex>=messages.length){
+
+setTimeout(()=>{
+showScreen("gameScreen")
+},1000)
+
+return
+}
+
+const m=messages[chatIndex]
+
+const div=document.createElement("div")
+
+div.className="msg "+m.t
+div.innerText=m.text
+
+document.getElementById("chatBox").appendChild(div)
+
+chatIndex++
+
+setTimeout(showMessage,1200)
+
+}
+
+showMessage()
+
+
+/* SCREEN SWITCH */
+
+function showScreen(id){
+
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"))
+
+document.getElementById(id).classList.add("active")
+
+}
+
+
+/* MINI HEART GAME */
+
+let score=0
+
+function spawnHeart(){
+
+const heart=document.createElement("div")
+
+heart.className="catchHeart"
+heart.innerHTML="❤️"
+
+heart.style.left=Math.random()*90+"%"
+heart.style.top=Math.random()*80+"%"
+
+heart.onclick=()=>{
+
+heart.remove()
+
+score++
+
+document.getElementById("score").innerText=score+" / 5"
+
+if(score>=5){
+
+showScreen("questionScreen")
+
+}
+
+}
+
+document.getElementById("gameArea").appendChild(heart)
+
+setTimeout(()=>heart.remove(),2000)
+
+}
+
+setInterval(()=>{
+
+if(document.getElementById("gameScreen").classList.contains("active"))
+
+spawnHeart()
+
+},800)
+
+
+/* MOVING NO BUTTON */
+
+const noBtn=document.getElementById("noBtn")
+
+noBtn.addEventListener("mouseover",()=>{
+
+const x=Math.random()*window.innerWidth*0.7
+const y=Math.random()*window.innerHeight*0.7
+
+noBtn.style.left=x+"px"
+noBtn.style.top=y+"px"
+
+})
+
+
+/* YES */
+
+function yes(){
+
+showScreen("successScreen")
+
+for(let i=0;i<40;i++){
+
+const c=document.createElement("div")
+
+c.className="confetti"
+c.innerHTML="🎉"
+
+c.style.left=Math.random()*100+"vw"
+
+document.body.appendChild(c)
+
+}
+
+}
+
+
+/* FLOATING HEARTS BACKGROUND */
+
+function bgHeart(){
+
+const h=document.createElement("div")
+
+h.className="heart"
+
+h.innerHTML="❤️"
+
+h.style.left=Math.random()*100+"vw"
+
+h.style.fontSize=(Math.random()*20+10)+"px"
+
+h.style.animationDuration=(Math.random()*3+3)+"s"
+
+document.body.appendChild(h)
+
+setTimeout(()=>h.remove(),6000)
+
+}
+
+setInterval(bgHeart,300)
+
+</script>
+
+</body>
+</html>
