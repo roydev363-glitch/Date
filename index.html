@@ -29,7 +29,7 @@ text-align:center;
 display:none;
 width:90%;
 max-width:500px;
-animation:fade 0.6s;
+animation:fade .5s;
 }
 
 .active{
@@ -41,7 +41,7 @@ from{opacity:0; transform:scale(.95);}
 to{opacity:1; transform:scale(1);}
 }
 
-/* CHAT */
+/* Chat */
 
 .chat{
 background:white;
@@ -73,17 +73,7 @@ color:white;
 align-self:flex-end;
 }
 
-/* typing bubble */
-
-.typing{
-width:50px;
-height:20px;
-background:#eee;
-border-radius:10px;
-align-self:flex-start;
-}
-
-/* buttons */
+/* Buttons */
 
 button{
 padding:12px 25px;
@@ -106,15 +96,7 @@ color:white;
 position:absolute;
 }
 
-/* slideshow */
-
-.slideshow img{
-width:100%;
-border-radius:20px;
-margin-top:10px;
-}
-
-/* mini game */
+/* Game */
 
 #gameArea{
 height:300px;
@@ -125,6 +107,14 @@ position:relative;
 position:absolute;
 font-size:32px;
 cursor:pointer;
+}
+
+/* slideshow */
+
+.slideshow img{
+width:100%;
+border-radius:20px;
+margin-top:10px;
 }
 
 /* date box */
@@ -138,12 +128,12 @@ border-radius:20px;
 
 .dateBox input{
 padding:10px;
-border-radius:10px;
 border:none;
+border-radius:10px;
 margin-top:10px;
 }
 
-/* hearts */
+/* floating hearts */
 
 .heart{
 position:absolute;
@@ -170,19 +160,36 @@ animation:fall 3s linear forwards;
 to{transform:translateY(110vh);}
 }
 
+/* BIG HEART EXPLOSION */
+
+.bigHeart{
+font-size:120px;
+animation:boom 1s ease-out forwards;
+}
+
+@keyframes boom{
+0%{transform:scale(0);}
+70%{transform:scale(1.4);}
+100%{transform:scale(1);}
+}
+
+.finalMessage{
+margin-top:20px;
+font-size:20px;
+}
+
 </style>
 </head>
 
 <body>
 
-<!-- CHAT SCREEN -->
+<!-- CHAT -->
 
 <div class="screen active" id="chatScreen">
 <div class="chat" id="chatBox"></div>
 </div>
 
-
-<!-- MINI GAME -->
+<!-- GAME -->
 
 <div class="screen" id="gameScreen">
 <h2>Catch 5 hearts ❤️</h2>
@@ -190,8 +197,7 @@ to{transform:translateY(110vh);}
 <p id="score">0 / 5</p>
 </div>
 
-
-<!-- PHOTO MEMORIES -->
+<!-- MEMORY -->
 
 <div class="screen" id="memoryScreen">
 
@@ -207,7 +213,6 @@ to{transform:translateY(110vh);}
 
 </div>
 
-
 <!-- QUESTION -->
 
 <div class="screen" id="questionScreen">
@@ -219,8 +224,7 @@ to{transform:translateY(110vh);}
 
 </div>
 
-
-<!-- DATE SELECT -->
+<!-- DATE -->
 
 <div class="screen" id="dateScreen">
 
@@ -232,12 +236,28 @@ to{transform:translateY(110vh);}
 
 <br><br>
 
-<button class="yes" onclick="confirmDate()">Confirm Date</button>
+<button class="yes" onclick="showConfirm()">Confirm Date</button>
 
 </div>
 
 </div>
 
+<!-- CONFIRM -->
+
+<div class="screen" id="confirmScreen">
+
+<div class="dateBox">
+
+<h2>Are you sure about this date? 💕</h2>
+
+<p id="confirmText"></p>
+
+<button class="yes" onclick="finalConfirm()">Yes! Let's do it 🎉</button>
+<button onclick="showScreen('dateScreen')">Pick another date</button>
+
+</div>
+
+</div>
 
 <!-- FINAL -->
 
@@ -245,32 +265,32 @@ to{transform:translateY(110vh);}
 
 <h1>Congratulations!!! 🎉</h1>
 
-<h2>You’ve got a date 💕</h2>
+<h2>You’ve got a date 💖</h2>
 
 <p id="dateText"></p>
 
-<p>I can't wait 😍</p>
+<div id="heartExplosion"></div>
+
+<p class="finalMessage">
+Now send me a message because I’m officially excited for our date ❤️
+</p>
 
 </div>
-
 
 <script>
 
 /* SCREEN SWITCH */
 
 function showScreen(id){
-
 document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"))
-
 document.getElementById(id).classList.add("active")
-
 }
 
 /* CHAT */
 
 const messages=[
 {t:"them",text:"Hey..."},
-{t:"them",text:"I have something to ask you"},
+{t:"them",text:"I wanted to ask you something"},
 {t:"them",text:"But first a tiny challenge 😌"}
 ]
 
@@ -279,7 +299,6 @@ let chatIndex=0
 function showMessage(){
 
 if(chatIndex>=messages.length){
-
 setTimeout(()=>showScreen("gameScreen"),1000)
 return
 }
@@ -307,7 +326,6 @@ let score=0
 function spawnHeart(){
 
 const heart=document.createElement("div")
-
 heart.className="catchHeart"
 heart.innerHTML="❤️"
 
@@ -317,15 +335,12 @@ heart.style.top=Math.random()*80+"%"
 heart.onclick=()=>{
 
 heart.remove()
-
 score++
 
 document.getElementById("score").innerText=score+" / 5"
 
 if(score>=5){
-
 showScreen("memoryScreen")
-
 }
 
 }
@@ -337,14 +352,11 @@ setTimeout(()=>heart.remove(),2000)
 }
 
 setInterval(()=>{
-
 if(document.getElementById("gameScreen").classList.contains("active"))
-
 spawnHeart()
-
 },800)
 
-/* SLIDESHOW */
+/* SLIDES */
 
 let slideIndex=1
 
@@ -353,17 +365,15 @@ function nextSlide(){
 slideIndex++
 
 if(slideIndex>4){
-
 showScreen("questionScreen")
 return
-
 }
 
 document.getElementById("slide").src="https://picsum.photos/400/250?random="+slideIndex
 
 }
 
-/* ESCAPING NO BUTTON */
+/* ESCAPE BUTTON */
 
 const noBtn=document.getElementById("noBtn")
 
@@ -380,14 +390,12 @@ noBtn.style.top=y+"px"
 /* YES */
 
 function yes(){
-
 showScreen("dateScreen")
-
 }
 
-/* CONFIRM DATE */
+/* CONFIRM STEP */
 
-function confirmDate(){
+function showConfirm(){
 
 const date=document.getElementById("datePicker").value
 
@@ -396,15 +404,28 @@ alert("Pick a date first 😌")
 return
 }
 
+document.getElementById("confirmText").innerText="So our date will be on "+date+" 💖"
+
+showScreen("confirmScreen")
+
+}
+
+/* FINAL CONFIRM */
+
+function finalConfirm(){
+
+const date=document.getElementById("datePicker").value
+
 document.getElementById("dateText").innerText="Our date is on "+date+" 💖"
 
 showScreen("finalScreen")
 
 celebrate()
+heartExplosion()
 
 }
 
-/* CELEBRATION */
+/* CONFETTI */
 
 function celebrate(){
 
@@ -429,6 +450,21 @@ setTimeout(()=>c.remove(),3000)
 },i*80)
 
 }
+
+}
+
+/* HEART EXPLOSION */
+
+function heartExplosion(){
+
+const container=document.getElementById("heartExplosion")
+
+const big=document.createElement("div")
+
+big.className="bigHeart"
+big.innerHTML="❤️"
+
+container.appendChild(big)
 
 }
 
